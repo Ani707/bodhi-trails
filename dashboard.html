@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Partner dashboard · Bodhi Trails</title>
+<meta name="claude:search" content="Partner dashboard demo for a Bodh Gaya artisan host: monthly earnings, bookings to accept or decline, an availability calendar to open and close dates, and a listing editor for price and group size. Uses sample data.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gelasio:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.kpi b{display:block;font:34px Gelasio,serif;color:var(--accent)}
+.cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;margin-top:24px;align-items:start}
+.vbars{display:flex;align-items:flex-end;gap:12px;height:200px;padding-top:24px}
+.vbars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;font-size:13px}
+.vbars i{display:block;width:100%;max-width:56px;background:var(--maroon);border-radius:8px 8px 0 0;position:relative}
+.vbars div:last-child i{background:var(--saffron)}
+.vbars span.v{font-size:12px;color:var(--muted)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal button{aspect-ratio:1;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 14px 'Source Sans 3',sans-serif;cursor:pointer;display:grid;place-items:center;min-height:40px;line-height:1.1}
+.cal button.open{background:#e3f1e5;border-color:#7fb58a;color:#1f5a2b}
+.cal button.booked{background:var(--maroon);border-color:var(--accent);color:#fff}
+.cal .dow{font-size:12px;color:var(--muted);text-align:center;font-weight:600}
+@media (max-width:900px){.kpis{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main id="main"></main>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+{
+  const u = user();
+  const main = $('#main');
+  if (!u || u.role !== 'partner') {
+    main.innerHTML = `<section class="sec"><div class="wrap" style="max-width:640px;text-align:center">
+      <span class="kicker">For partners</span><h1 style="font-size:44px">Partner dashboard</h1>
+      <p class="muted" style="margin:14px auto 26px">Hosts use this page to see bookings, open or close dates, set prices and track earnings. Sign in with a partner account, or open the demo with sample data.</p>
+      <button class="btn dk" id="demo">Open the demo dashboard</button> <a class="btn ghost" href="login.html#partner">Partner sign in</a></div></section>`;
+    $('#demo').onclick = () => { store.set('bt_user', {name:'Sample Artisan Studio', email:'partner@demo', role:'partner'}); location.reload(); };
+  } else {
+    const st = store.get('bt_pd', null) || {bookings: SAMPLE_PARTNER.bookings, closed: [], price: 499, maxG: 8, desc: 'Watch black stone become a Buddha figure, then try carving yourself with our family.'};
+    const save = () => store.set('bt_pd', st);
+    const e = expById(SAMPLE_PARTNER.listing);
+    const draw = () => {
+      const now = today();
+      const up = st.bookings.filter(b => b.d >= now && b.st !== 'Declined');
+      const pend = st.bookings.filter(b => b.st === 'Pending');
+      const guests = st.bookings.filter(b => b.st === 'Completed').reduce((s,b) => s + b.g, 0);
+      const months = SAMPLE_PARTNER.months, mx = Math.max(...months.map(m => m[1]));
+      const d0 = new Date(); const days = [...Array(28)].map((_, i) => { const d = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + i); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; });
+      const lead = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate()).getDay();
+      main.innerHTML = `
+      <section class="band" style="padding:40px 0"><div class="wrap" style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:end">
+        <div><span class="kicker">Partner dashboard</span><h1 style="font-size:40px">${esc(u.name)}</h1><p>Listing: ${esc(e.title)}</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn ghost" href="experience.html#${e.id}">View listing</a><button class="btn ghost" id="reset">Reset demo</button><button class="btn pri" id="out">Sign out</button></div></div></section>
+      <section class="sec" style="padding-top:30px"><div class="wrap">
+        <p class="note" style="margin-bottom:20px">Sample data for demonstration. No real bookings, guests or payments.</p>
+        <div class="kpis">
+          <div class="kpi"><span class="muted small">Earned in December</span><b>${rs(months.at(-1)[1])}</b><span class="small">month to date</span></div>
+          <div class="kpi"><span class="muted small">Upcoming bookings</span><b>${up.length}</b><span class="small">${up.reduce((s,b)=>s+b.g,0)} guests</span></div>
+          <div class="kpi"><span class="muted small">Waiting for you</span><b>${pend.length}</b><span class="small">to accept or decline</span></div>
+          <div class="kpi"><span class="muted small">Guests hosted this month</span><b>${guests}</b><span class="small">completed visits</span></div>
+        </div>
+        <div class="cols">
+          <div style="display:grid;gap:24px">
+            <div class="tile"><h3>Bookings</h3><div class="scroll"><table class="stack" style="margin-top:10px"><thead><tr><th>Date</th><th>Time</th><th>Guests</th><th>Guest</th><th>Status</th></tr></thead><tbody>
+              ${st.bookings.slice().sort((a,b) => b.d.localeCompare(a.d)).map(b => `<tr><td>${fmtDate(b.d)}</td><td>${esc(b.slot)}</td><td>${b.g}</td><td>${esc(b.who)}</td><td>${b.st==='Pending' ? `<button class="btn dk sm" data-ok="${b.d}|${b.slot}">Accept</button> <button class="btn ghost sm" data-no="${b.d}|${b.slot}">Decline</button>` : `<span class="pill ${b.st==='Declined'?'no':b.st==='Completed'?'':'ok'}">${b.st}</span>`}</td></tr>`).join('')}
+            </tbody></table></div></div>
+            <div class="tile"><h3>Earnings, last 6 months</h3>
+              <div class="vbars">${months.map(([m,v]) => `<div><span class="v">${rs(v)}</span><i style="height:${v/mx*100}%"></i><span>${m}</span></div>`).join('')}</div>
+              <p class="small muted" style="margin-top:10px">Payouts go to your bank or UPI after each completed visit. December is month to date.</p></div>
+          </div>
+          <div style="display:grid;gap:24px">
+            <div class="tile"><h3>Availability</h3><p class="small muted" style="margin:4px 0 12px">Tap a day to open or close it. Maroon days have bookings.</p>
+              <div class="cal">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d => `<span class="dow">${d}</span>`).join('')}${'<span></span>'.repeat(lead)}
+              ${days.map(d => { const bk = st.bookings.some(b => b.d === d && b.st !== 'Declined'); const cls = bk ? 'booked' : st.closed.includes(d) ? '' : 'open'; return `<button class="${cls}" data-day="${d}" aria-label="${fmtDate(d)}: ${bk?'booked':st.closed.includes(d)?'closed':'open'}" ${bk?'disabled':''}>${+d.slice(8)}</button>`; }).join('')}</div>
+              <p class="small" style="margin-top:10px"><span class="pill ok">Open</span> <span class="pill">Closed</span> <span class="pill" style="background:var(--maroon);color:#fff">Booked</span></p></div>
+            <form class="tile" id="lf" style="display:grid;gap:12px"><h3>Your listing</h3>
+              <label class="f">Price per guest: <output id="lpO">${rs(st.price)}</output><input type="range" id="lp" min="${e.price}" max="${e.max}" step="50" value="${st.price}" style="padding:0;border:0;accent-color:var(--accent)"></label>
+              <label class="f">Largest group<select id="lg">${[4,6,8,10,12].map(n => `<option ${n===st.maxG?'selected':''}>${n}</option>`).join('')}</select></label>
+              <label class="f">Description<textarea id="ld">${esc(st.desc)}</textarea></label>
+              <button class="btn dk">Save listing</button></form>
+          </div>
+        </div>
+      </div></section>`;
+      $('#out').onclick = () => { store.set('bt_user', null); location.href = 'index.html'; };
+      $('#reset').onclick = () => { store.set('bt_pd', null); location.reload(); };
+      $$('[data-ok],[data-no]').forEach(btn => btn.onclick = () => { const [d, s] = (btn.dataset.ok || btn.dataset.no).split('|'); const b = st.bookings.find(x => x.d === d && x.slot === s); b.st = btn.dataset.ok ? 'Confirmed' : 'Declined'; save(); draw(); toast(btn.dataset.ok ? 'Booking accepted. The guest has been notified.' : 'Booking declined.'); });
+      $$('[data-day]').forEach(b => b.onclick = () => { const d = b.dataset.day; st.closed = st.closed.includes(d) ? st.closed.filter(x => x !== d) : [...st.closed, d]; save(); draw(); });
+      $('#lp').oninput = () => $('#lpO').textContent = rs($('#lp').value);
+      $('#lf').onsubmit = ev => { ev.preventDefault(); st.price = +$('#lp').value; st.maxG = +$('#lg').value; st.desc = $('#ld').value; save(); toast('Listing saved'); };
+    };
+    draw();
+  }
+}
+</script>
+</body>
+</html>

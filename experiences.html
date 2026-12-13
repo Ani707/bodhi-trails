@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Experiences · Bodhi Trails</title>
+<meta name="claude:search" content="Listing page of bookable cultural experiences around Bodh Gaya: heritage audio trails, Patharkatti stone-carving workshops, local food evenings and curated day journeys. Filter by category, search, sort by price, save to a wishlist and book.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gelasio:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<section class="hero page-hero">
+  <img src="assets/img/sunset.jpg" alt="Sunset over the Niranjana river with the Mahabodhi spire on the horizon">
+  <div class="wrap"><h1>Experiences</h1><p>Trails, workshops, food and full-day journeys, each led by local people.</p></div>
+  <span class="credit">Photo: Hiroki Ogawa, CC BY 3.0</span>
+</section>
+
+<section class="sec" style="padding-top:40px">
+  <div class="wrap">
+    <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px;align-items:end" id="tools">
+      <label class="f" style="flex:1 1 260px">Search<input id="q" type="search" placeholder="Try carving, caves, litti…"></label>
+    </div>
+    <div class="chips" id="cats" style="margin-bottom:28px"></div>
+    <div class="grid" id="list"></div>
+    <p class="note" style="margin-top:36px">Prices are pilot test prices from our concept brief, not confirmed market rates. Host profiles are samples until partners sign up.</p>
+  </div>
+</section>
+
+<section class="sec alt">
+  <div class="wrap">
+    <div class="head"><div><span class="kicker">Fixed-price packages</span><h2>Choose how deep you want to go</h2></div></div>
+    <div class="g4" id="pkgs"></div>
+  </div>
+</section>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+{
+  let cat = 'all';
+  const cats = [['all','All'], ...Object.entries(CATS)];
+  $('#cats').innerHTML = cats.map(([k,v]) => `<button class="chip" data-c="${k}" aria-pressed="false">${v}</button>`).join('');
+  const draw = () => {
+    const q = $('#q').value.trim().toLowerCase();
+    let list = EXPERIENCES.filter(e => (cat === 'all' || e.cat === cat) && (!q || (e.title + e.blurb + e.plan.join(' ')).toLowerCase().includes(q)));
+    $$('#cats .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.c === cat));
+    $('#list').innerHTML = list.length ? list.map(card).join('') : '<div class="empty">Nothing matches. Try another search or category.</div>';
+  };
+  $('#cats').onclick = e => { const c = e.target.closest('[data-c]'); if (!c) return; cat = c.dataset.c; history.replaceState(null, '', '#' + cat); draw(); };
+  $('#q').addEventListener('input', draw);
+  const fromHash = () => { const h = location.hash.slice(1); cat = (h in CATS) ? h : 'all'; draw(); };
+  addEventListener('hashchange', fromHash); fromHash();
+
+  $('#pkgs').innerHTML = PACKAGES.map(p => `
+    <div class="tile" style="display:flex;flex-direction:column;gap:8px;${p.featured?'background:var(--maroon);color:#fff;border-color:var(--accent)':''}">
+      ${p.featured ? '<span class="pill warn" style="align-self:flex-start">Most popular</span>' : ''}
+      <h3>${p.name}</h3><span class="${p.featured?'':'muted'} small">${p.sub}</span>
+      <b style="font:34px Gelasio,serif">${p.price}</b><span class="small ${p.featured?'':'muted'}">per person</span>
+      <ul style="margin:10px 0 18px 18px;flex:1">${p.feat.map(f => `<li>${f}</li>`).join('')}</ul>
+      <button class="btn ${p.featured?'pri':'dk'} block" data-book="${p.exp}">Book</button></div>`).join('');
+}
+</script>
+</body>
+</html>

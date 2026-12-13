@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audio trails · Bodhi Trails</title>
+<meta name="claude:search" content="Interactive audio trail explorer for Bodh Gaya: a drawn trail map with numbered stops, a story panel for each stop with a QR plaque preview, play-aloud audio, and links from each story to a bookable local experience.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gelasio:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+.ex{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:stretch}
+.map{position:relative;border-radius:20px;overflow:hidden;background:#163b33;border:1px solid var(--line);min-height:460px}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.pin{cursor:pointer}
+.pin:focus-visible circle.d{stroke:var(--saffron);stroke-width:5}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px;display:flex;flex-direction:column;gap:14px}
+.qr{display:flex;gap:14px;align-items:center;background:var(--bg2);border-radius:14px;padding:12px}
+.qr svg{width:72px;height:72px;flex:none;background:#fff;padding:4px;border-radius:6px}
+.player{display:flex;align-items:center;gap:12px;background:var(--maroon);color:#fff;border-radius:14px;padding:12px 14px;margin-top:auto}
+.play{width:48px;height:48px;border-radius:50%;border:0;background:var(--gold);color:#10302a;font-size:18px;cursor:pointer;flex:none}
+.prog{height:6px;background:rgba(255,255,255,.2);border-radius:9px;overflow:hidden;margin-top:6px}
+.prog i{display:block;height:100%;width:0;background:var(--saffron)}
+.player select{width:auto;min-height:36px;padding:4px 8px;background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}.stoplist{list-style:none;display:grid;gap:8px;margin-top:28px;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr))}
+.stoplist button{width:100%;text-align:left;min-height:44px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 15px 'Source Sans 3',sans-serif;cursor:pointer}
+.stoplist button[aria-current=true]{border-color:var(--accent);background:var(--maroon);color:#fff}
+@media (max-width:900px){.ex{grid-template-columns:1fr}.map{min-height:340px}}
+</style>
+</head>
+<body>
+
+<section class="hero page-hero">
+  <img src="assets/img/bodhi-tree.jpg" alt="Shrine at the Bodhi Tree with railings and offerings">
+  <div class="wrap"><h1>Audio trails</h1><p>Tap a stop to hear its story. This is what visitors see on their phone after scanning a QR plaque.</p></div>
+  <span class="credit">Photo: Rohit Sharma, CC BY-SA 4.0</span>
+</section>
+
+<section class="sec" style="padding-top:40px">
+  <div class="wrap">
+    <div class="chips" id="tabs" style="margin-bottom:22px"></div>
+    <div class="ex">
+      <div class="map" id="map"><svg id="svg" aria-label="Trail map"></svg></div>
+      <div class="panel" id="panel"></div>
+    </div>
+    <ol class="stoplist" id="stops"></ol>
+    <p class="note" style="margin-top:28px">The map is a simplified sketch, not to scale. Audio here is read aloud by your browser's voice; recorded narration in Hindi, Japanese and Thai is part of the pilot plan.</p>
+  </div>
+</section>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+{
+  const ids = Object.keys(TRAILS);
+  let tid = ids[0], si = 0, timer = null, pct = 0;
+  $('#tabs').innerHTML = ids.map(id => `<button class="chip" data-t="${id}">${TRAILS[id].name}</button>`).join('');
+
+  const qr = seed => { let r = ''; const n = 21;
+    const fin = (x,y) => { for (const [a,b] of [[0,0],[n-7,0],[0,n-7]]) { const i=x-a, j=y-b; if (i>=0&&i<7&&j>=0&&j<7) return (i===0||i===6||j===0||j===6||(i>1&&i<5&&j>1&&j<5)) ? 1 : 0; } return -1; };
+    for (let y=0;y<n;y++) for (let x=0;x<n;x++) { const f = fin(x,y); const on = f === -1 ? ((x*31 + y*17 + seed*7 + x*y) % 5 < 2) : f; if (on) r += `<rect x="${x}" y="${y}" width="1" height="1"/>`; }
+    return `<svg viewBox="0 0 ${n} ${n}" fill="#10302a" aria-label="Sample QR plaque">${r}</svg>`; };
+
+  const drawMap = () => {
+    const svg = $('#svg'), W = svg.clientWidth || 600, H = svg.clientHeight || 460, T = TRAILS[tid];
+    const pts = T.stops.map(s => [s.x/100*W, s.y/100*H]);
+    let d = `M${pts[0][0]},${pts[0][1]}`;
+    for (let i = 1; i < pts.length; i++) { const [x0,y0] = pts[i-1], [x1,y1] = pts[i]; d += ` C${(x0+x1)/2},${y0} ${(x0+x1)/2},${y1} ${x1},${y1}`; }
+    const river = tid === 'sujata-trail' ? `<path d="M${W*.25},0 C${W*.2},${H*.3} ${W*.35},${H*.6} ${W*.28},${H}" stroke="#9cc3d1" stroke-width="${W*.06}" fill="none" opacity=".6"/><text x="${W*.29}" y="${H*.18}" font-size="13" fill="#4d7c8a" font-family="Source Sans 3">Niranjana river</text>`
+      : `<path d="M0,${H*.92} C${W*.3},${H*.84} ${W*.6},${H*.98} ${W},${H*.9}" stroke="#9cc3d1" stroke-width="16" fill="none" opacity=".5"/>`;
+    const hills = tid === 'dungeshwari-trail' ? `<path d="M${W*.3},${H} L${W*.6},${H*.12} L${W*.85},${H}" fill="#c9b89a" opacity=".55"/>` : '';
+    const trees = [[.15,.2],[.45,.15],[.72,.85],[.9,.15],[.2,.6]].map(([x,y]) => `<circle cx="${x*W}" cy="${y*H}" r="${W*.035}" fill="#8fb38a" opacity=".55"/>`).join('');
+    svg.innerHTML = `${river}${hills}${trees}<path d="${d}" stroke="#3d8b68" stroke-width="4" stroke-dasharray="10 8" fill="none" stroke-linecap="round"/>` +
+      pts.map(([x,y], i) => { const on = i === si, s = T.stops[i], lx = Math.min(Math.max(x, 70), W-70);
+        return `<g class="pin" tabindex="0" role="button" aria-label="Stop ${i+1}: ${esc(s.n)}" data-i="${i}">
+          <circle cx="${x}" cy="${y}" r="24" fill="${on?'#e8a33d':'#3d8b68'}" opacity=".18"/>
+          <circle class="d" cx="${x}" cy="${y}" r="${on?16:13}" fill="${on?'#e8a33d':'#3d8b68'}" stroke="#fff" stroke-width="3"/>
+          <text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="Source Sans 3">${i+1}</text>
+          <text x="${lx}" y="${y > 40 ? y-26 : y+40}" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor" font-family="Source Sans 3" style="paint-order:stroke;stroke:#163b33;stroke-width:4px">${esc(s.n)}</text></g>`; }).join('');
+  };
+
+  const stop = (keep) => { clearInterval(timer); timer = null; try { speechSynthesis.cancel(); } catch {} if (!keep) pct = 0; const p = $('#play'); if (p) p.textContent = '▶'; const b = $('#bar'); if (b && !keep) b.style.width = '0'; };
+  const play = () => {
+    if (timer) { stop(true); return; }
+    const s = TRAILS[tid].stops[si];
+    $('#play').textContent = '❚❚';
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(s.n + '. ' + s.s); u.lang = 'en-IN'; u.rate = .95; u.onend = () => { pct = 100; $('#bar').style.width = '100%'; stop(true); }; speechSynthesis.speak(u); } catch {}
+    const dur = Math.max(6, s.s.split(' ').length / 2.6);
+    timer = setInterval(() => { pct = Math.min(100, pct + 100 / (dur * 10)); $('#bar').style.width = pct + '%'; if (pct >= 100) stop(true); }, 100);
+  };
+
+  const select = i => {
+    stop(); si = i; const T = TRAILS[tid], s = T.stops[i], x = s.exp && expById(s.exp), pl = s.place && placeById(s.place);
+    const secs = Math.round(s.s.split(' ').length / 2.6);
+    $('#panel').innerHTML = `
+      <span class="kicker">Stop ${i+1} of ${T.stops.length} · ${T.name} · ${T.km}</span>
+      <h2 style="font-size:32px">${esc(s.n)}</h2>
+      <p>${esc(s.s)}</p>
+      ${pl ? `<p class="small"><a href="guide.html#${pl.id}">Visitor info for ${esc(pl.name)}</a></p>` : ''}
+      <div class="qr">${qr(i + tid.length)}<div><b>QR plaque at this stop</b><p class="small muted">Visitors scan it to open this story. No app download.</p></div></div>
+      ${x ? `<div class="note"><b>Story-to-Experience:</b> continue to <a href="experience.html#${x.id}">${esc(x.title)}</a>, from ${rs(x.price)}. <button class="btn dk sm" data-book="${x.id}" style="margin-top:8px">Book</button></div>` : ''}
+      <div class="player"><button class="play" id="play" aria-label="Play story">▶</button>
+        <div style="flex:1"><b class="small">Audio story · about 0:${String(secs).padStart(2,'0')}</b><div class="prog"><i id="bar"></i></div></div>
+        <select aria-label="Audio language"><option>English</option><option>हिन्दी</option><option>日本語</option><option>ไทย</option></select></div>
+      <div style="display:flex;justify-content:space-between;gap:8px">
+        <button class="btn ghost sm" id="prev" ${i===0?'disabled':''}>Previous stop</button>
+        <button class="btn dk sm" id="next" ${i===T.stops.length-1?'disabled':''}>Next stop</button></div>`;
+    $('#play').onclick = play;
+    $('#prev').onclick = () => select(si-1);
+    $('#next').onclick = () => select(si+1);
+    $('#stops').innerHTML = T.stops.map((s, j) => `<li><button data-s="${j}" aria-current="${j===i}">${j+1}. ${esc(s.n)}</button></li>`).join('');
+    drawMap();
+  };
+
+  const setTrail = id => { tid = TRAILS[id] ? id : ids[0]; $$('#tabs .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.t === tid)); select(0); };
+  $('#tabs').onclick = e => { const c = e.target.closest('[data-t]'); if (c) { history.replaceState(null,'','#'+c.dataset.t); setTrail(c.dataset.t); } };
+  $('#stops').onclick = e => { const b = e.target.closest('[data-s]'); if (b) select(+b.dataset.s); };
+  $('#svg').addEventListener('click', e => { const g = e.target.closest('.pin'); if (g) select(+g.dataset.i); });
+  $('#svg').addEventListener('keydown', e => { const g = e.target.closest('.pin'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(+g.dataset.i); } });
+  const mapObs = new ResizeObserver(drawMap); mapObs.observe($('#svg'));
+  addEventListener('hashchange', () => setTrail(location.hash.slice(1)));
+  setTrail(location.hash.slice(1));
+}
+</script>
+</body>
+</html>

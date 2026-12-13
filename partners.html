@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For partners · Bodhi Trails</title>
+<meta name="claude:search" content="Partner page for artisans, families and village hosts around Bodh Gaya: what they get, how onboarding works, the community promise on consent and pricing, an earnings estimator, and a sign-up form.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gelasio:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>input[type=range]{padding:0;border:0;accent-color:var(--accent);min-height:32px}</style>
+</head>
+<body>
+
+<section class="hero page-hero">
+  <img src="assets/img/votive-stupas.jpg" alt="Carved stone stupa with a seated Buddha panel">
+  <div class="wrap"><h1>Your craft, your kitchen, your village, on your terms</h1><p>Bodhi Trails brings curious, respectful visitors to artisans, families and villages around Bodh Gaya.</p>
+    <a class="btn pri" href="#join">Join as a partner</a> <a class="btn ghost" href="dashboard.html" style="color:#fff">See the dashboard</a></div>
+  <span class="credit">Photo: Sumitsurai, CC BY-SA 4.0</span>
+</section>
+
+<section class="sec"><div class="wrap">
+  <div class="head"><div><span class="kicker">Our promise</span><h2>You stay in control</h2></div></div>
+  <div class="g4">
+    <div class="tile"><h3>Your price</h3><p class="muted" style="margin-top:8px">You set what you charge. We show it to visitors clearly.</p></div>
+    <div class="tile"><h3>Your days</h3><p class="muted" style="margin-top:8px">Open or close dates any time. Say no to any booking.</p></div>
+    <div class="tile"><h3>Consent first</h3><p class="muted" style="margin-top:8px">No listing, photo or story without your clear agreement.</p></div>
+    <div class="tile"><h3>Respectful guests</h3><p class="muted" style="margin-top:8px">Visitors get etiquette and photography guidance before they arrive.</p></div>
+  </div>
+</div></section>
+
+<section class="sec band"><div class="wrap">
+  <div class="head"><div><span class="kicker">How it works</span><h2>From first visit to first guest</h2></div></div>
+  <div class="steps">
+    <div class="step"><h3>We visit</h3><p>Our community team meets you, in Hindi or Magahi, and explains everything.</p></div>
+    <div class="step"><h3>You decide</h3><p>Choose what to offer, when, for how many people and at what price.</p></div>
+    <div class="step"><h3>Basic checks</h3><p>Simple safety and hygiene checks, with clear responsibilities.</p></div>
+    <div class="step"><h3>Guests arrive</h3><p>Bookings come by phone or SMS. Payment is sent after each visit.</p></div>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap g2">
+  <div><span class="kicker">Earnings estimator</span><h2>What could a month look like?</h2>
+    <p class="muted" style="margin:12px 0 20px">Move the sliders. This is an illustration only: real numbers depend on demand, season and the terms we agree with you.</p>
+    <div style="display:grid;gap:16px">
+      <label class="f">Price per guest: <output id="oP"></output><input type="range" id="p" min="199" max="999" step="50" value="499"></label>
+      <label class="f">Guests per session: <output id="oG"></output><input type="range" id="g" min="1" max="10" value="4"></label>
+      <label class="f">Sessions per month: <output id="oS"></output><input type="range" id="s" min="1" max="30" value="8"></label>
+    </div></div>
+  <div class="tile" style="text-align:center;padding:40px">
+    <p class="muted">Estimated monthly earnings for you</p>
+    <b id="earn" style="font:clamp(44px,7vw,68px) Gelasio,serif;color:var(--accent);display:block;margin:6px 0"></b>
+    <p class="small muted" id="earnNote"></p>
+    <div class="bars" style="margin-top:22px;text-align:left" id="split"></div>
+  </div>
+</div></section>
+
+<section class="sec alt" id="join"><div class="wrap g2" style="align-items:start">
+  <div><span class="kicker">Patharkatti, Dungeshwari and beyond</span><h2>Who we're looking for</h2>
+    <ul style="margin:16px 0 0 20px;display:grid;gap:8px">
+      <li><b>Stone-carving families</b> in Patharkatti, home of the GI-listed Gaya Pattharkatti stone craft.</li>
+      <li><b>Family food stalls and home cooks</b> for litti chokha, tilkut and everyday snacks.</li>
+      <li><b>Village hosts</b> near Bakraur, Dungeshwari and other villages around Bodh Gaya.</li>
+      <li><b>Guides, homestays and drivers</b> for longer journeys.</li></ul></div>
+  <form class="tile" id="pf" style="display:grid;gap:14px">
+    <h3>Partner interest form</h3>
+    <label class="f">Your name<input id="pn" required autocomplete="name"></label>
+    <label class="f">Phone or WhatsApp<input id="pp" required inputmode="tel" autocomplete="tel"></label>
+    <label class="f">Village or area<input id="pv" placeholder="e.g. Patharkatti"></label>
+    <label class="f">What would you offer?<select id="pt"><option>Stone craft / artisan workshop</option><option>Family food stop</option><option>Village experience or home meal</option><option>Homestay, guide or transport</option></select></label>
+    <label style="display:flex;gap:10px;align-items:start;font-size:15px"><input type="checkbox" id="pc" required style="width:22px;min-height:22px;margin-top:3px"> I agree to be contacted. Nothing is listed until I give separate written consent.</label>
+    <button class="btn dk">Send</button>
+    <p class="small muted">Prototype: details stay in this browser and are not sent anywhere.</p>
+  </form>
+</div></section>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+{
+  const calc = () => {
+    const p = +$('#p').value, g = +$('#g').value, s = +$('#s').value, gross = p*g*s, fee = Math.round(gross*.15), you = gross - fee;
+    $('#oP').textContent = rs(p); $('#oG').textContent = g; $('#oS').textContent = s;
+    $('#earn').textContent = rs(you);
+    $('#earnNote').textContent = `${s} sessions × ${g} guests × ${rs(p)}, less an assumed 15% platform fee`;
+    $('#split').innerHTML = [['To you', you], ['Platform fee (assumed 15%)', fee]].map(([l,v]) => `<div class="barrow"><span>${l}</span><div class="tr"><i style="width:${gross?v/gross*100:0}%"></i></div><b>${rs(v)}</b></div>`).join('');
+  };
+  ['p','g','s'].forEach(id => $('#'+id).oninput = calc); calc();
+  $('#pf').onsubmit = e => {
+    e.preventDefault();
+    const list = store.get('bt_partner_leads', []); list.push({n:$('#pn').value, p:$('#pp').value, v:$('#pv').value, t:$('#pt').value, at:Date.now()}); store.set('bt_partner_leads', list);
+    e.target.reset(); toast('Thank you. Our community team would call you within a week.');
+  };
+}
+</script>
+</body>
+</html>

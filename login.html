@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · Bodhi Trails</title>
+<meta name="claude:search" content="Sign-in and create-account page for Bodhi Trails, with a choice between traveller and partner accounts and one-click demo accounts. Split layout with a photo of the Great Buddha Statue.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gelasio:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:calc(100vh - 100px)}
+.split .art{position:relative;color:#fff;display:flex;align-items:flex-end;padding:40px}
+.split .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.split .art::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(16,48,42,.92));z-index:1}
+.split .art div{position:relative;z-index:2}
+.form{max-width:440px;margin:0 auto;padding:56px 20px;display:grid;gap:16px;align-content:center}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg2);border-radius:999px;padding:4px}
+.seg button{min-height:42px;border:0;border-radius:999px;background:transparent;font:600 15px 'Source Sans 3',sans-serif;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.role{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.role label{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;display:grid;gap:2px}
+.role input{position:absolute;opacity:0;pointer-events:none}
+.role label:has(input:checked){border-color:var(--accent);background:var(--bg2)}
+.role label:has(input:focus-visible){outline:3px solid var(--saffron)}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+@media (max-width:860px){.split{grid-template-columns:1fr}.split .art{min-height:220px}}
+</style>
+</head>
+<body>
+<div class="split">
+  <div class="art"><img src="assets/img/great-buddha.jpg" alt="The Great Buddha Statue at Bodh Gaya"><div><h2>Your trips, wishlist and travel journal in one place</h2><p style="color:#9fcbb5">Photo: K. Venkataramana, CC0</p></div></div>
+  <form class="form" id="form" novalidate>
+    <h1 style="font-size:40px" id="ttl">Welcome back</h1>
+    <div class="seg"><button type="button" data-m="in" aria-pressed="true">Sign in</button><button type="button" data-m="up" aria-pressed="false">Create account</button></div>
+    <div class="role">
+      <label><input type="radio" name="role" value="traveller" checked><b>Traveller</b><span class="small muted">Book and plan trips</span></label>
+      <label><input type="radio" name="role" value="partner"><b>Partner</b><span class="small muted">Artisan, family or host</span></label>
+    </div>
+    <label class="f" id="nameF" hidden>Full name<input id="name" autocomplete="name"></label>
+    <label class="f">Email or phone<input id="email" autocomplete="username" required></label>
+    <label class="f">Password<input id="pw" type="password" autocomplete="current-password" required minlength="4"></label>
+    <p class="small" id="err" style="color:#b3261e" role="alert"></p>
+    <button class="btn dk block" id="go">Sign in</button>
+    <div class="or">or try a demo account</div>
+    <div class="g2" style="gap:10px"><button type="button" class="btn ghost" id="demoT">Demo traveller</button><button type="button" class="btn ghost" id="demoP">Demo partner</button></div>
+    <button type="button" class="btn ghost block" id="demoA">Demo team admin</button>
+    <p class="small muted">Prototype: accounts are stored only in this browser. Don't use a real password.</p>
+  </form>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+{
+  let mode = 'in';
+  const setMode = m => { mode = m; $$('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m)); $('#nameF').hidden = m === 'in'; $('#go').textContent = m === 'in' ? 'Sign in' : 'Create account'; $('#ttl').textContent = m === 'in' ? 'Welcome back' : 'Join Bodhi Trails'; $('#err').textContent = ''; };
+  $$('.seg button').forEach(b => b.onclick = () => setMode(b.dataset.m));
+  const finish = u => {
+    store.set('bt_user', u);
+    if (store.get('bt_after_login') === 'checkout' && u.role === 'traveller') { store.set('bt_after_login', null); renderTrip(); checkout(); return; }
+    location.href = u.role === 'partner' ? 'dashboard.html' : 'profile.html';
+  };
+  $('#form').onsubmit = e => {
+    e.preventDefault();
+    const email = $('#email').value.trim(), pw = $('#pw').value, role = $('input[name=role]:checked').value;
+    const accts = store.get('bt_accounts', {});
+    if (!email || pw.length < 4) { $('#err').textContent = 'Enter your email or phone and a password of at least 4 characters.'; return; }
+    if (mode === 'up') {
+      const name = $('#name').value.trim();
+      if (!name) { $('#err').textContent = 'Please enter your name.'; return; }
+      if (accts[email]) { $('#err').textContent = 'An account with this email already exists. Sign in instead.'; return; }
+      accts[email] = {name, role, pw: btoa(unescape(encodeURIComponent(pw)))}; store.set('bt_accounts', accts);
+      finish({name, email, role});
+    } else {
+      const a = accts[email];
+      if (!a || a.pw !== btoa(unescape(encodeURIComponent(pw)))) { $('#err').textContent = 'Email or password not recognised. Try a demo account or create one.'; return; }
+      finish({name:a.name, email, role:a.role});
+    }
+  };
+  $('#demoT').onclick = () => finish({name:'Demo Traveller', email:'traveller@demo', role:'traveller'});
+  $('#demoA').onclick = () => { store.set('bt_user', {name:'Team Admin', email:'admin@demo', role:'admin'}); location.href = 'admin.html'; };
+  $('#demoP').onclick = () => finish({name:'Sample Artisan Studio', email:'partner@demo', role:'partner'});
+  if (location.hash === '#checkout') $('#err').textContent = 'Sign in to confirm your booking.';
+  if (location.hash === '#partner') $('input[value=partner]').checked = true;
+  if (location.hash === '#signup') setMode('up');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operations panel · Bodhi Trails</title>
+<meta name="claude:search" content="Admin and operations panel for the Bodhi Trails team: 90-day pilot progress against targets, a visitor funnel, a partner onboarding pipeline with consent and safety checklists, all bookings with status changes, story and translation status, and a budget tracker. Uses sample data.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gelasio:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:calc(100vh - 102px)}
+.rail{background:#0b231e;color:var(--ink);padding:24px 14px;display:flex;flex-direction:column;gap:4px}
+.rail a{display:flex;justify-content:space-between;align-items:center;text-decoration:none;padding:10px 14px;border-radius:12px;font-weight:600;min-height:44px}
+.rail a:hover{background:var(--card)}
+.rail a[aria-current=true]{background:var(--gold);color:#10302a}
+.rail .n{font-size:12px;background:var(--card);border-radius:99px;padding:0 8px}
+.rail a[aria-current=true] .n{background:rgba(255,255,255,.3)}
+.panel{padding:28px clamp(16px,3vw,40px) 60px}
+.ptop{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.kpi b{display:block;font:32px Gelasio,serif;color:var(--accent)}
+.target{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 8em;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.target .tr{position:relative;height:16px;background:var(--bg2);border-radius:99px}
+.target .tr i{position:absolute;inset:0 auto 0 0;background:var(--saffron);border-radius:99px}
+.target .tr s{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--accent)}
+.target b{text-align:right}
+.funnel{display:grid;gap:8px}
+.funnel div{background:var(--maroon);color:#fff;border-radius:10px;padding:10px 14px;display:flex;justify-content:space-between;gap:10px;min-width:12em}
+.funnel div:nth-child(2){opacity:.88}.funnel div:nth-child(3){opacity:.78}.funnel div:nth-child(4){opacity:.7}
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(165px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
+.col{background:var(--bg2);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px;min-height:220px}
+.col h4{font-family:'Source Sans 3',sans-serif;font-weight:700;font-size:15px;display:flex;justify-content:space-between}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px;display:grid;gap:6px;cursor:pointer;text-align:left;color:var(--ink);font-family:'Source Sans 3',sans-serif}
+.pc:hover{border-color:var(--accent)}
+.pc b{font-size:15px}
+.checks{display:grid;gap:8px;margin:12px 0}
+.checks label{display:flex;gap:10px;align-items:center;font-size:15.5px;min-height:36px}
+.checks input{width:22px;min-height:22px;accent-color:var(--accent)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:14px}
+.toolbar .f{flex:1 1 200px}
+.lang{display:inline-block;min-width:34px;text-align:center;font-size:12px;font-weight:700;padding:2px 6px;border-radius:6px;margin-right:4px;cursor:pointer;border:0;font-family:'Source Sans 3',sans-serif}
+.l0{background:var(--bg2);color:var(--muted)}.l1{background:#fcebd6;color:#8a4a0b}.l2{background:#e3f1e5;color:#1f5a2b}
+@media (max-width:860px){.shell{grid-template-columns:1fr}.rail{flex-direction:row;overflow-x:auto;padding:10px}.rail a{flex:none}.rail .sp{display:none}}
+@media (max-width:600px){.target{grid-template-columns:1fr 6em}.target .tr{grid-column:1/-1;grid-row:2}}
+</style>
+</head>
+<body>
+<main id="main"></main>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+{
+  const SEED = {
+    partners: [
+      {id:'p1',name:'Carving studio A',area:'Patharkatti',type:'Stone craft',stage:4,checks:{consent:1,photo:1,safety:1,price:1,pay:1},contact:'Visited 2 Nov',exp:'patharkatti-workshop'},
+      {id:'p2',name:'Carving studio B',area:'Patharkatti',type:'Stone craft',stage:3,checks:{consent:1,photo:1,safety:0,price:1,pay:0},contact:'Tools check due',exp:'patharkatti-visit'},
+      {id:'p3',name:'Litti cook, home kitchen',area:'Bodh Gaya',type:'Food',stage:4,checks:{consent:1,photo:1,safety:1,price:1,pay:1},contact:'Live since 20 Nov',exp:'litti-evening'},
+      {id:'p4',name:'Village host family',area:'Bakraur',type:'Village',stage:2,checks:{consent:1,photo:0,safety:0,price:0,pay:0},contact:'Agreed in principle',exp:'village-immersion'},
+      {id:'p5',name:'Family snack stall',area:'Dungeshwari',type:'Food',stage:0,checks:{consent:0,photo:0,safety:0,price:0,pay:0},contact:'Field contact from our visit; consent not yet asked',exp:'family-snack-stop'},
+      {id:'p6',name:'Homestay owner',area:'Bodh Gaya',type:'Stay',stage:1,checks:{consent:0,photo:0,safety:0,price:0,pay:0},contact:'Call booked',exp:null},
+      {id:'p7',name:'E-rickshaw driver',area:'Bodh Gaya',type:'Transport',stage:1,checks:{consent:0,photo:0,safety:0,price:0,pay:0},contact:'Met at market',exp:null}
+    ],
+    bookings: [
+      ['BT7K2QA','2026-12-14','patharkatti-workshop',4,'Japan','Confirmed'],
+      ['BT7K2QB','2026-12-14','mahabodhi-trail',2,'Delhi','Confirmed'],
+      ['BT7K3MC','2026-12-15','curated-journey',3,'Thailand','Confirmed'],
+      ['BT7K3MD','2026-12-16','litti-evening',5,'Kolkata','Pending'],
+      ['BT7K4RE','2026-12-18','patharkatti-workshop',6,'Patna (college)','Pending'],
+      ['BT7K4RF','2026-12-19','dungeshwari-trail',2,'Germany','Confirmed'],
+      ['BT7J9XG','2026-12-09','patharkatti-workshop',5,'Sri Lanka','Completed'],
+      ['BT7J9XH','2026-12-08','mahabodhi-trail',1,'Bengaluru','Completed'],
+      ['BT7J8LJ','2026-12-06','curated-journey',2,'Germany','Completed'],
+      ['BT7J8LK','2026-12-05','litti-evening',4,'Varanasi','Cancelled'],
+      ['BT7J7PL','2026-12-02','sujata-trail',2,'South Korea','Completed'],
+      ['BT7J6QM','2026-11-28','monastery-trail',3,'Bhutan','Completed']
+    ].map(([ref,d,id,g,from,st]) => ({ref,d,id,g,from,st})),
+    stories: ['Main gate','Mahabodhi Temple','Bodhi Tree & Vajrasana','Votive stupas','Meditation garden','Exit to the market','Dungeshwari base village','Mahakala caves','Family snack stop','Sujata Stupa','Bakraur village','Patharkatti craft story']
+      .map((t,i) => ({t, en: i<10?2:1, hi: i<6?2:i<9?1:0, ja: i<3?1:0, th: 0})),
+    spent: {'Website and booking platform':18000,'Marketing':6500,'Audio content, research and translation':14000,'Working capital and contingency':0,'Partner onboarding and pilot arrangements':9500,'Local transport and logistics':7200,'Photography and video':4000,'Branding and QR materials':6800},
+    users: 64, trailStarts: 142, trailDone: 96, clicks: 51
+  };
+  const STAGES = ['Field contact','First visit','Consent & terms','Checks','Live'];
+  const CHECKS = {consent:'Written consent for listing',photo:'Photo and story consent',safety:'Hygiene and safety check',price:'Price and capacity agreed by partner',pay:'Payout details (bank or UPI)'};
+  const LANGS = ['en','hi','ja','th'];
+  const main = $('#main');
+  const u = user();
+
+  if (!u || u.role !== 'admin') {
+    main.innerHTML = `<section class="sec"><div class="wrap" style="max-width:640px;text-align:center">
+      <span class="kicker">For the Bodhi Trails team</span><h1 style="font-size:44px">Operations panel</h1>
+      <p class="muted" style="margin:14px auto 26px">Pilot progress, partner onboarding, consent and safety checks, bookings, story content and budget in one place. Open the demo with sample data.</p>
+      <button class="btn dk" id="demo">Open the demo panel</button></div></section>`;
+    $('#demo').onclick = () => { store.set('bt_user', {name:'Team Admin', email:'admin@demo', role:'admin'}); location.reload(); };
+  } else {
+    const st = store.get('bt_admin', null) || structuredClone(SEED);
+    const save = () => store.set('bt_admin', st);
+    /* bookings made in this browser and partner leads from the form join the sample data */
+    const local = store.get('bt_trips', []).map(t => ({ref:t.ref, d:t.date, id:t.id, g:t.qty, from:'This browser', st:t.status, price:t.price}));
+    const leads = store.get('bt_partner_leads', []);
+    leads.forEach((l, i) => { if (!st.partners.some(p => p.id === 'lead' + l.at)) st.partners.push({id:'lead'+l.at, name:l.n, area:l.v || 'Not given', type:l.t, stage:0, checks:{consent:0,photo:0,safety:0,price:0,pay:0}, contact:'Signed up on the website', exp:null}); });
+    const allB = () => [...local, ...st.bookings];
+    const val = b => (b.price || expById(b.id).price) * b.g;
+    let selP = null, fStatus = 'All', fQ = '';
+
+    const views = {
+      overview() {
+        const B = allB().filter(b => b.st !== 'Cancelled'), live = st.partners.filter(p => p.stage === 4).length;
+        const rev = B.reduce((s,b) => s + val(b), 0), partnerShare = Math.round(rev * .85);
+        const verified = st.stories.filter(s => s.en === 2).length, langs = LANGS.filter(l => st.stories.filter(s => s[l] === 2).length >= 6).length;
+        const T = [['Heritage trails ready', Object.keys(TRAILS).length, 2, 2],['Digital stories verified', verified, 10, 15],['Verified partners live', live, 3, 5],['Languages ready', langs, 2, 3],['Trial users', st.users, 50, 100]];
+        const fun = [['Trail starts', st.trailStarts],['Trails completed', st.trailDone],['Clicked a Story-to-Experience link', st.clicks],['Booked an experience', B.length]];
+        return `<div class="ptop"><div><span class="kicker">90-day pilot · day 41 of 90</span><h2>Overview</h2></div></div>
+        <div class="kpis">
+          <div class="kpi"><span class="small muted">Bookings (not cancelled)</span><b>${B.length}</b><span class="small">${B.reduce((s,b)=>s+b.g,0)} guests</span></div>
+          <div class="kpi"><span class="small muted">Booking value</span><b>${rs(rev)}</b><span class="small">at pilot test prices</span></div>
+          <div class="kpi"><span class="small muted">Earned by partners</span><b>${rs(partnerShare)}</b><span class="small">assuming 85% to partners</span></div>
+          <div class="kpi"><span class="small muted">Digital to real world</span><b>${Math.round(B.length / st.trailStarts * 100)}%</b><span class="small">trail starts that became bookings</span></div>
+        </div>
+        <div class="g2" style="margin-top:24px;align-items:start">
+          <div class="tile"><h3>Pilot targets</h3><p class="small muted" style="margin-bottom:8px">Bar shows progress; the line marks the low end of the target range.</p>
+            ${T.map(([l,v,lo,hi]) => `<div class="target"><span>${l}</span><div class="tr"><i style="width:${Math.min(100, v/hi*100)}%"></i><s style="left:${lo/hi*100}%"></s></div><b>${v} <span class="muted small">/ ${lo===hi?lo:lo+'–'+hi}</span></b></div>`).join('')}</div>
+          <div class="tile"><h3>Visitor funnel</h3><p class="small muted" style="margin-bottom:12px">From a digital story to a real encounter.</p>
+            <div class="funnel">${fun.map(([l,v]) => `<div style="width:${Math.max(38, v/fun[0][1]*100)}%"><span>${l}</span><b>${v}</b></div>`).join('')}</div>
+            <p class="small muted" style="margin-top:12px">Completion rate ${Math.round(st.trailDone/st.trailStarts*100)}% · link click rate ${Math.round(st.clicks/st.trailDone*100)}% of completers</p></div>
+        </div>
+        <div class="tile" style="margin-top:24px"><h3>Needs attention</h3><ul style="margin:10px 0 0 20px;display:grid;gap:6px">
+          ${st.partners.filter(p => p.stage === 3 && Object.values(p.checks).some(c => !c)).map(p => `<li><b>${esc(p.name)}</b>: ${Object.entries(p.checks).filter(([,c]) => !c).map(([k]) => CHECKS[k]).join('; ')} still open. <a href="#partners" data-p="${p.id}">Open</a></li>`).join('')}
+          ${allB().filter(b => b.st === 'Pending').map(b => `<li>Booking <b>${esc(b.ref)}</b> for ${fmtDate(b.d)} is waiting for partner confirmation. <a href="#bookings">Open</a></li>`).join('')}
+          <li>Japanese and Thai translations are behind; ${st.stories.filter(s => s.ja === 2).length} of ${st.stories.length} stories ready in Japanese. <a href="#content">Open</a></li></ul></div>`;
+      },
+      partners() {
+        const p = st.partners.find(x => x.id === selP);
+        return `<div class="ptop"><div><span class="kicker">Consent first</span><h2>Partner onboarding</h2></div><a class="btn ghost sm" href="partners.html#join">Partner sign-up form</a></div>
+        <div class="pipe">${STAGES.map((s,i) => { const ps = st.partners.filter(x => x.stage === i); return `<div class="col"><h4>${s}<span class="pill">${ps.length}</span></h4>
+          ${ps.map(x => `<button class="pc" data-p="${x.id}" ${x.id===selP?'style="border-color:var(--accent);box-shadow:var(--shadow)"':''}><b>${esc(x.name)}</b><span class="muted">${esc(x.area)} · ${esc(x.type)}</span><span>${Object.values(x.checks).filter(Boolean).length}/5 checks</span></button>`).join('') || '<span class="small muted">None</span>'}</div>`; }).join('')}</div>
+        ${p ? `<div class="tile" style="margin-top:20px"><div class="ptop" style="margin:0"><div><span class="kicker">${STAGES[p.stage]}</span><h3>${esc(p.name)}</h3><p class="small muted">${esc(p.area)} · ${esc(p.type)} · ${esc(p.contact)}</p></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost sm" id="back" ${p.stage===0?'disabled':''}>Move back</button><button class="btn dk sm" id="fwd" ${p.stage===4?'disabled':''}>Move to ${STAGES[Math.min(4,p.stage+1)]}</button></div></div>
+            <div class="checks">${Object.entries(CHECKS).map(([k,l]) => `<label><input type="checkbox" data-c="${k}" ${p.checks[k]?'checked':''}> ${l}</label>`).join('')}</div>
+            <p class="small muted" id="gate"></p>
+            ${p.exp ? `<p class="small">Listing: <a href="experience.html#${p.exp}">${esc(expById(p.exp).title)}</a></p>` : ''}</div>`
+          : '<p class="muted" style="margin-top:16px">Select a partner to see their checklist and move them along.</p>'}
+        <p class="note" style="margin-top:20px">Rule: nobody goes Live until written consent, photo consent, a safety check, their own price and payout details are all in place.</p>`;
+      },
+      bookings() {
+        let B = allB().sort((a,b) => b.d.localeCompare(a.d));
+        if (fStatus !== 'All') B = B.filter(b => b.st === fStatus);
+        if (fQ) B = B.filter(b => (b.ref + expById(b.id).title + b.from).toLowerCase().includes(fQ.toLowerCase()));
+        return `<div class="ptop"><div><span class="kicker">All partners</span><h2>Bookings</h2></div><button class="btn ghost sm" id="csv">Copy as CSV</button></div>
+        <div class="toolbar"><label class="f">Search<input id="bq" type="search" value="${esc(fQ)}" placeholder="Reference, experience or origin"></label>
+          <div class="chips">${['All','Pending','Confirmed','Completed','Cancelled'].map(s => `<button class="chip" data-s="${s}" aria-pressed="${s===fStatus}">${s}</button>`).join('')}</div></div>
+        <div class="tile scroll" style="padding:8px 16px"><table class="stack"><thead><tr><th>Ref</th><th>Date</th><th>Experience</th><th>Guests</th><th>From</th><th>Value</th><th>Status</th></tr></thead><tbody>
+          ${B.map(b => `<tr><td><b>${esc(b.ref)}</b></td><td>${fmtDate(b.d)}</td><td>${esc(expById(b.id).title)}</td><td>${b.g}</td><td>${esc(b.from)}</td><td>${rs(val(b))}</td>
+            <td>${b.from === 'This browser' ? `<span class="pill ok">${esc(b.st)}</span>` : `<select data-b="${esc(b.ref)}" aria-label="Status for ${esc(b.ref)}" style="min-height:36px;padding:4px 8px;width:auto">${['Pending','Confirmed','Completed','Cancelled'].map(s => `<option ${s===b.st?'selected':''}>${s}</option>`).join('')}</select>`}</td></tr>`).join('') || '<tr><td colspan="7" class="muted">No bookings match.</td></tr>'}
+        </tbody></table></div>
+        <p class="small muted" style="margin-top:10px">${B.length} shown. Bookings you made on this site in this browser appear as "This browser".</p>`;
+      },
+      content() {
+        const lab = ['Not started','Draft','Verified'];
+        return `<div class="ptop"><div><span class="kicker">Research & translation</span><h2>Stories</h2><p class="muted small">Tap a language tag to move it through Not started → Draft → Verified.</p></div></div>
+        <div class="tile scroll" style="padding:8px 16px"><table class="stack"><thead><tr><th>Story</th><th>Languages</th><th>Status</th></tr></thead><tbody>
+          ${st.stories.map((s,i) => `<tr><td>${esc(s.t)}</td><td>${LANGS.map(l => `<button class="lang l${s[l]}" data-st="${i}|${l}" title="${l.toUpperCase()}: ${lab[s[l]]}">${l.toUpperCase()}</button>`).join('')}</td>
+            <td>${LANGS.every(l => s[l]===2) ? '<span class="pill ok">All languages</span>' : s.en===2 ? '<span class="pill warn">English verified</span>' : '<span class="pill">In research</span>'}</td></tr>`).join('')}
+        </tbody></table></div>
+        <p class="small" style="margin-top:10px"><span class="lang l0">EN</span> not started <span class="lang l1">EN</span> draft <span class="lang l2">EN</span> verified by the research lead</p>`;
+      },
+      budget() {
+        const tot = BUDGET.reduce((s,b) => s + b[1], 0), sp = Object.values(st.spent).reduce((s,v) => s + v, 0);
+        return `<div class="ptop"><div><span class="kicker">Illustrative pilot budget</span><h2>Budget tracker</h2></div></div>
+        <div class="kpis"><div class="kpi"><span class="small muted">Budget</span><b>${rs(tot)}</b></div><div class="kpi"><span class="small muted">Spent so far</span><b>${rs(sp)}</b><span class="small">${Math.round(sp/tot*100)}% of budget</span></div><div class="kpi"><span class="small muted">Remaining</span><b>${rs(tot-sp)}</b></div></div>
+        <div class="tile" style="margin-top:20px"><div class="bars">${BUDGET.map(([l,v]) => { const s = st.spent[l] || 0; return `<div class="barrow"><span>${l}</span><div class="tr"><i style="width:${Math.min(100,s/v*100)}%;${s>v?'background:#b3261e':''}"></i></div><b>${rs(s)} <span class="muted small">/ ${rs(v)}</span></b></div>`; }).join('')}</div></div>
+        <form class="tile" id="spend" style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap;align-items:end">
+          <label class="f" style="flex:2 1 240px">Log spending for<select id="sl">${BUDGET.map(([l]) => `<option>${l}</option>`).join('')}</select></label>
+          <label class="f" style="flex:1 1 140px">Amount (₹)<input id="sa" type="number" min="1" step="1" inputmode="numeric" required></label>
+          <button class="btn dk">Add</button></form>`;
+      }
+    };
+
+    const counts = () => ({overview:'', partners: st.partners.filter(p => p.stage < 4).length, bookings: allB().filter(b => b.st === 'Pending').length, content: st.stories.filter(s => s.en < 2).length, budget:''});
+    main.innerHTML = `<div class="shell"><nav class="rail" id="rail" aria-label="Panel sections"></nav><section class="panel" id="panel"></section></div>`;
+    const show = () => {
+      const k = views[location.hash.slice(1)] ? location.hash.slice(1) : 'overview', c = counts();
+      $('#rail').innerHTML = [['overview','Overview'],['partners','Partners'],['bookings','Bookings'],['content','Stories'],['budget','Budget']].map(([h,t]) => `<a href="#${h}" aria-current="${h===k}">${t}${c[h] ? `<span class="n">${c[h]}</span>` : ''}</a>`).join('') +
+        `<span class="sp" style="flex:1"></span><span class="small sp" style="padding:0 14px;opacity:.8">Signed in as ${esc(u.name)}</span><a href="#" id="reset">Reset demo data</a><a href="#" id="out">Sign out</a>`;
+      $('#panel').innerHTML = `<p class="note" style="margin-bottom:20px">Sample data for demonstration: partner names are placeholders, not real people or businesses.</p>` + views[k]();
+      bind(k);
+    };
+    const bind = k => {
+      $('#out').onclick = e => { e.preventDefault(); store.set('bt_user', null); location.href = 'index.html'; };
+      $('#reset').onclick = e => { e.preventDefault(); store.set('bt_admin', null); location.reload(); };
+      $$('[data-p]').forEach(el => el.addEventListener('click', e => { selP = el.dataset.p; if (k === 'partners') { e.preventDefault(); show(); } }));
+      if (k === 'partners' && selP) {
+        const p = st.partners.find(x => x.id === selP);
+        const all = Object.values(p.checks).every(Boolean);
+        $('#fwd').onclick = () => { if (p.stage === 3 && !all) { $('#gate').textContent = 'Complete every check before going Live.'; $('#gate').style.color = '#b3261e'; return; } if (p.stage === 1 && !p.checks.consent) { $('#gate').textContent = 'Record written consent before agreeing terms.'; $('#gate').style.color = '#b3261e'; return; } p.stage++; save(); show(); toast(`${p.name} moved to ${STAGES[p.stage]}`); };
+        $('#back').onclick = () => { p.stage--; save(); show(); };
+        $$('[data-c]').forEach(c => c.onchange = () => { p.checks[c.dataset.c] = c.checked ? 1 : 0; if (!c.checked && p.stage === 4) { p.stage = 3; toast(`${p.name} taken off Live until the check is done`); } save(); show(); });
+      }
+      if (k === 'bookings') {
+        $$('[data-s]').forEach(c => c.onclick = () => { fStatus = c.dataset.s; show(); });
+        $('#bq').oninput = e => { fQ = e.target.value; const pos = e.target.selectionStart; show(); const q = $('#bq'); q.focus(); q.setSelectionRange(pos, pos); };
+        $$('[data-b]').forEach(s => s.onchange = () => { st.bookings.find(b => b.ref === s.dataset.b).st = s.value; save(); show(); toast(`${s.dataset.b} marked ${s.value}`); });
+        $('#csv').onclick = async () => { const rows = [['ref','date','experience','guests','from','value','status'], ...allB().map(b => [b.ref, b.d, expById(b.id).title, b.g, b.from, val(b), b.st])];
+          const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+          try { await navigator.clipboard.writeText(csv); toast('Bookings copied as CSV'); } catch { toast('Copy was blocked by the browser'); } };
+      }
+      if (k === 'content') $$('[data-st]').forEach(b => b.onclick = () => { const [i,l] = b.dataset.st.split('|'); st.stories[i][l] = (st.stories[i][l] + 1) % 3; save(); show(); });
+      if (k === 'budget') $('#spend').onsubmit = e => { e.preventDefault(); const a = Math.round(+$('#sa').value); if (!(a > 0)) return; st.spent[$('#sl').value] = (st.spent[$('#sl').value] || 0) + a; save(); show(); toast(`${rs(a)} logged`); };
+    };
+    save();
+    addEventListener('hashchange', show); show();
+  }
+}
+</script>
+</body>
+</html>

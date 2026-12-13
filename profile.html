@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My account · Bodhi Trails</title>
+<meta name="claude:search" content="Traveller account page for Bodhi Trails: upcoming and past booked trips with references, a wishlist of saved experiences, a personal digital travel journal to write entries in, and profile settings.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gelasio:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+.acc{display:grid;grid-template-columns:240px minmax(0,1fr);gap:36px;align-items:start}
+.side{position:sticky;top:90px;display:grid;gap:4px}
+.side a{display:block;text-decoration:none;padding:10px 14px;border-radius:12px;font-weight:600}
+.side a[aria-current=true]{background:var(--maroon);color:#fff}
+.trip{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:18px;align-items:center;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.trip img{width:120px;height:90px;object-fit:cover;border-radius:12px}
+.entry{border-left:3px solid var(--saffron);padding:4px 0 4px 16px}
+@media (max-width:800px){.acc{grid-template-columns:1fr}.side{position:static;display:flex;overflow-x:auto}.side a{flex:none}.trip{grid-template-columns:80px minmax(0,1fr)}.trip img{width:80px;height:70px}.trip .act{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<section class="band" style="padding:48px 0"><div class="wrap" style="display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap">
+  <div><span class="kicker">My account</span><h1 style="font-size:44px" id="hello">Namaste</h1></div>
+  <button class="btn ghost" id="out">Sign out</button></div></section>
+
+<section class="sec" style="padding-top:40px"><div class="wrap acc">
+  <nav class="side" id="side" aria-label="Account sections">
+    <a href="#trips">My trips</a><a href="#wishlist">Wishlist</a><a href="#journal">Travel journal</a><a href="#settings">Settings</a>
+  </nav>
+  <div id="view"></div>
+</div></section>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+{
+  const u = user();
+  if (!u) { location.replace('login.html'); }
+  else {
+    $('#hello').textContent = 'Namaste, ' + u.name.split(' ')[0];
+    $('#out').onclick = () => { store.set('bt_user', null); location.href = 'index.html'; };
+    const views = {
+      trips() {
+        const t = store.get('bt_trips', []), up = t.filter(x => x.date >= today()), past = t.filter(x => x.date < today());
+        const row = x => { const e = expById(x.id); return `<div class="trip"><img src="${IMG}${e.img}" alt="">
+          <div><b style="font-size:18px">${esc(e.title)}</b><p class="small muted">${fmtDate(x.date)} · ${esc(x.slot)} · ${x.qty} guest${x.qty>1?'s':''} · ${esc(x.lang||'')}</p><p class="small">Ref <b>${esc(x.ref)}</b> · ${rs(x.price*x.qty)} · <span class="pill ok">${esc(x.status)}</span></p></div>
+          <div class="act"><a class="btn ghost sm" href="experience.html#${e.id}">View</a></div></div>`; };
+        return `<h2 style="font-size:32px;margin-bottom:18px">Upcoming trips</h2>
+          <div style="display:grid;gap:12px">${up.length ? up.map(row).join('') : '<div class="empty tile">No upcoming trips yet. <br><a class="btn dk sm" style="margin-top:12px" href="experiences.html">Find an experience</a></div>'}</div>
+          ${past.length ? `<h3 style="margin:30px 0 12px">Past trips</h3><div style="display:grid;gap:12px">${past.map(row).join('')}</div>` : ''}`;
+      },
+      wishlist() {
+        const w = wish().map(expById).filter(Boolean);
+        return `<h2 style="font-size:32px;margin-bottom:18px">Wishlist</h2>${w.length ? `<div class="grid">${w.map(card).join('')}</div>` : '<div class="empty tile">Tap the heart on any experience to save it here.</div>'}`;
+      },
+      journal() {
+        const j = store.get('bt_journal', []);
+        return `<h2 style="font-size:32px;margin-bottom:6px">Travel journal</h2><p class="muted" style="margin-bottom:18px">Notes, people you met and things you learned. Bookings are added automatically.</p>
+          <form id="jf" class="tile" style="display:grid;gap:12px;margin-bottom:26px">
+            <label class="f">Date<input type="date" id="jd" value="${today()}"></label>
+            <label class="f">What happened?<textarea id="jt" placeholder="Met a carver who has worked stone for 30 years…" required></textarea></label>
+            <button class="btn dk" style="justify-self:start">Add entry</button></form>
+          <div style="display:grid;gap:18px" id="jl">${j.length ? j.map((x,i) => `<div class="entry"><span class="small muted">${fmtDate(x.d)}${x.auto?' · automatic':''}</span><p>${esc(x.t)}</p><button class="btn ghost sm" data-del="${i}" style="margin-top:6px">Delete</button></div>`).join('') : '<p class="muted">Your journal is empty.</p>'}</div>`;
+      },
+      settings() {
+        const s = store.get('bt_prefs', {lang:'English', interests:['heritage']});
+        return `<h2 style="font-size:32px;margin-bottom:18px">Settings</h2>
+          <form id="sf" class="tile" style="display:grid;gap:14px;max-width:520px">
+            <label class="f">Name<input id="sn" value="${esc(u.name)}"></label>
+            <label class="f">Audio language<select id="sl">${['English','Hindi','Japanese','Thai'].map(l => `<option ${s.lang===l?'selected':''}>${l}</option>`).join('')}</select></label>
+            <fieldset style="border:0;display:grid;gap:8px"><legend class="small muted" style="font-weight:600;margin-bottom:6px">Interests, for personalised suggestions</legend>
+              <div class="chips">${Object.entries(CATS).map(([k,v]) => `<label class="chip ${s.interests.includes(k)?'on':''}"><input type="checkbox" value="${k}" ${s.interests.includes(k)?'checked':''} hidden> ${v}</label>`).join('')}</div></fieldset>
+            <button class="btn dk" style="justify-self:start">Save</button></form>
+          <h3 style="margin:30px 0 12px">Suggested for you</h3><div class="grid">${EXPERIENCES.filter(e => s.interests.includes(e.cat)).slice(0,3).map(card).join('')}</div>`;
+      }
+    };
+    const show = () => {
+      const k = views[location.hash.slice(1)] ? location.hash.slice(1) : 'trips';
+      $$('#side a').forEach(a => a.setAttribute('aria-current', a.hash === '#' + k));
+      $('#view').innerHTML = views[k]();
+      if (k === 'journal') {
+        $('#jf').onsubmit = e => { e.preventDefault(); const t = $('#jt').value.trim(); if (!t) return; const j = store.get('bt_journal', []); j.unshift({d:$('#jd').value, t, at:Date.now()}); j.sort((a,b) => b.d.localeCompare(a.d)); store.set('bt_journal', j); show(); toast('Journal entry added'); };
+        $$('[data-del]').forEach(b => b.onclick = () => { const j = store.get('bt_journal', []); j.splice(+b.dataset.del, 1); store.set('bt_journal', j); show(); });
+      }
+      if (k === 'settings') {
+        $$('#sf .chip input').forEach(i => i.onchange = () => i.parentElement.classList.toggle('on', i.checked));
+        $('#sf').onsubmit = e => { e.preventDefault(); const n = $('#sn').value.trim() || u.name; store.set('bt_user', {...u, name:n}); store.set('bt_prefs', {lang:$('#sl').value, interests:$$('#sf .chip input:checked').map(i => i.value)}); toast('Settings saved'); setTimeout(() => location.reload(), 600); };
+      }
+    };
+    addEventListener('hashchange', show); show();
+  }
+}
+</script>
+</body>
+</html>

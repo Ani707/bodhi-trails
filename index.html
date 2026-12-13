@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bodhi Trails</title>
+<meta name="claude:search" content="A multi-page travel booking website prototype for cultural experiences in Bodh Gaya, Bihar: heritage audio trails, stone-carving workshops and local food encounters. Visitors browse and book experiences, follow interactive audio trail maps, keep a trip journal, and partners manage bookings in a dashboard. Maroon and saffron design with photo-led pages, similar to an experiences marketplace.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gelasio:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;text-align:center}
+.how div{padding:10px}
+.how b{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 12px;border-radius:50%;background:var(--maroon);color:#fff;font:600 24px Gelasio,serif;box-shadow:0 6px 18px rgba(26,115,201,.3)}
+.how h3{margin-bottom:6px}
+.how div:nth-child(1) b{background:var(--gold);color:#10302a}.how div:nth-child(2) b{background:var(--terra)}.how div:nth-child(3) b{background:var(--maroon)}
+@media (max-width:700px){.how{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <img src="assets/img/mahabodhi-arch.jpg" alt="The Mahabodhi Temple spire seen through a carved stone gateway hung with marigolds" fetchpriority="high">
+  <div class="wrap">
+    <h1>Meet the people behind Bodh Gaya</h1>
+    <p>Walk the heritage trail, then meet the stone carvers and families who keep its culture alive.</p>
+    <a class="btn pri" href="experiences.html">Explore experiences</a>
+    <a class="btn ghost" href="trails.html" style="color:#fff;margin-left:6px">Try an audio trail</a>
+  </div>
+  <span class="credit">Photo: Rohit Sharma, CC BY-SA 4.0</span>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <h2 style="text-align:center;margin-bottom:36px">How it works</h2>
+    <div class="how">
+      <div><b>1</b><h3>Listen</h3><p class="muted">Scan a QR code at a temple stop and hear its story in your language.</p></div>
+      <div><b>2</b><h3>Discover</h3><p class="muted">Each story points you to a local craft, food or village experience.</p></div>
+      <div><b>3</b><h3>Meet</h3><p class="muted">Book it in a minute and meet the people behind the story.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt">
+  <div class="wrap">
+    <div class="head"><h2>Popular experiences</h2><a class="btn ghost" href="experiences.html">See all</a></div>
+    <div class="g3" id="popular"></div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap g2">
+    <img src="assets/img/snack-prep.jpg" alt="A woman lifting fresh samosas from a wok at her family stall" style="border-radius:20px;aspect-ratio:4/5;object-fit:cover;width:100%;max-height:560px" loading="lazy">
+    <div>
+      <span class="kicker">Where our idea began</span>
+      <h2>A snack stop at Dungeshwari</h2>
+      <p class="muted" style="margin:14px 0 22px">On a field visit, our group stopped at a family stall making fresh samosas. That unplanned visit was the best part of the day. Bodhi Trails helps every visitor find moments like this, with the family's consent.</p>
+      <a class="btn dk" href="about.html">About the idea</a>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding:56px 0">
+  <div class="wrap" style="display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap">
+    <div><h2 style="font-size:clamp(26px,3vw,36px)">Are you an artisan, cook or host?</h2><p>Set your own price and days. We bring respectful visitors.</p></div>
+    <a class="btn pri" href="partners.html">Become a partner</a>
+  </div>
+</section>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+{
+  $('#popular').innerHTML = ['curated-journey','patharkatti-workshop','mahabodhi-trail'].map(id => card(expById(id))).join('');
+}
+</script>
+</body>
+</html>

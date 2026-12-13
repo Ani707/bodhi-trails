@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visitor guide · Bodhi Trails</title>
+<meta name="claude:search" content="Visitor guide to Bodh Gaya, Bihar: key places with typical opening hours, entry, distances and history, plus getting there, the best season, local food to try, and etiquette for temples and villages, with sources.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gelasio:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+.place{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:36px;align-items:center;padding:44px 0;border-bottom:1px solid var(--line)}
+.place:nth-child(even) .pimg{order:2}
+.pimg{position:relative}
+.pimg img{border-radius:18px;aspect-ratio:4/3;object-fit:cover;width:100%}
+.pimg small{position:absolute;right:10px;bottom:8px;color:#fff;font-size:12px;text-shadow:0 1px 3px #000}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:15.5px;margin:14px 0}
+.kv dt{color:var(--muted);font-weight:600}
+.jump{display:flex;gap:8px;overflow-x:auto;padding:12px 0}
+.jump a{flex:none;text-decoration:none}
+@media (min-width:900px){.jumpbar{position:sticky;top:68px;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}}
+@media (max-width:800px){.place{grid-template-columns:1fr}.place:nth-child(even) .pimg{order:0}}
+</style>
+</head>
+<body>
+
+<section class="hero page-hero">
+  <img src="assets/img/mahabodhi.jpg" alt="The Mahabodhi Temple tower against a blue sky">
+  <div class="wrap"><h1>Visitor guide to Bodh Gaya</h1><p>Where the Buddha attained enlightenment, a short drive south of Gaya in Bihar.</p></div>
+  <span class="credit">Photo: Rohit Sharma, CC BY-SA 4.0</span>
+</section>
+
+<div class="jumpbar"><nav class="wrap jump scroll" id="jump" aria-label="Places"></nav></div>
+
+<section class="sec" style="padding-top:20px"><div class="wrap">
+  <p class="note">Opening hours change with seasons and festivals; the times below are typical, so check locally before you go. Facts are drawn from UNESCO, Bihar Tourism, Incredible India and other sources listed at the bottom.</p>
+  <div id="placeList"></div>
+</div></section>
+
+<section class="sec alt"><div class="wrap">
+  <div class="head"><div><span class="kicker">Practical</span><h2>Plan the trip</h2></div></div>
+  <div class="g3">
+    <div class="tile"><h3>Getting there</h3><ul style="margin:10px 0 0 18px"><li><b>By air:</b> Gaya Airport (GAY) is the nearest airport, a short drive away.</li><li><b>By train:</b> Gaya Junction (GAYA) is about 13–17 km away by road.</li><li><b>Locally:</b> e-rickshaws and autos; walking or cycling inside town.</li></ul></div>
+    <div class="tile"><h3>Best time</h3><p style="margin-top:10px">October to March is cool and busiest, with monks and pilgrims from across Asia. April to June is very hot. Buddha Purnima (April or May) brings special ceremonies.</p></div>
+    <div class="tile"><h3>Etiquette</h3><ul style="margin:10px 0 0 18px"><li>Remove shoes where asked; dress with shoulders and knees covered.</li><li>Walk clockwise around stupas and shrines.</li><li>Ask before photographing people, monks or homes.</li><li>Agree prices before buying, and pay the maker directly.</li></ul></div>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap g2">
+  <div><span class="kicker">Taste the local life</span><h2>What to eat</h2>
+    <div style="display:grid;gap:16px;margin-top:20px" id="foods"></div>
+    <p style="margin-top:22px"><a class="btn dk" href="experiences.html#taste">Book a food experience</a></p></div>
+  <div class="pimg"><img src="assets/img/litti-chokha.jpg" alt="Litti balls roasting on coals" loading="lazy"><small>Photo: Rajeeb Dutta, CC BY-SA 4.0</small></div>
+</div></section>
+
+<section class="sec alt"><div class="wrap">
+  <h2 style="font-size:28px;margin-bottom:14px">Sources</h2>
+  <ol style="margin-left:20px;display:grid;gap:4px" id="src"></ol>
+</div></section>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+{
+  $('#jump').innerHTML = PLACES.map(p => `<a class="chip" href="#${p.id}">${esc(p.name.split(/[,(]/)[0].trim())}</a>`).join('');
+  const ex = id => EXPERIENCES.filter(e => e.place === id);
+  $('#placeList').innerHTML = PLACES.map(p => { const c = CREDITS.find(x => x[0] === p.img); return `
+    <article class="place" id="${p.id}">
+      <div class="pimg"><img src="${IMG}${p.img}" alt="${esc(p.name)}" loading="lazy"><small>${c[3]==='Illustration'?'AI-generated illustration':'Photo: '+esc(c[2])+', '+c[3]}</small></div>
+      <div><span class="kicker">${p.type}</span><h2 style="font-size:34px">${esc(p.name)}</h2>
+        <dl class="kv"><dt>Where</dt><dd>${esc(p.dist)}</dd><dt>Hours</dt><dd>${esc(p.hours)}</dd><dt>Entry</dt><dd>${esc(p.entry)}</dd></dl>
+        <ul style="margin-left:18px;display:grid;gap:4px">${p.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+        <p class="small muted" style="margin-top:10px">Sources: ${p.src.map(i => `<a href="${SOURCES[i][1]}" target="_blank" rel="noopener">${i+1}</a>`).join(', ')}</p>
+        ${ex(p.id).length ? `<div class="chips" style="margin-top:16px">${ex(p.id).slice(0,2).map(e => `<a class="btn dk sm" href="experience.html#${e.id}">${esc(e.title)}</a>`).join('')}</div>` : ''}
+      </div></article>`; }).join('');
+  $('#foods').innerHTML = FOODS.map(f => `<div><h3>${f.n}</h3><p class="muted">${f.d}</p></div>`).join('');
+  $('#src').innerHTML = SOURCES.map(s => `<li><a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join('');
+  if (location.hash) setTimeout(() => document.getElementById(location.hash.slice(1))?.scrollIntoView(), 50);
+}
+</script>
+</body>
+</html>
